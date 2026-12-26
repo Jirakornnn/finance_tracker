@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-card"><h1>เกิดข้อผิดพลาด {{ code }}</h1><p class="muted">{{ message }}</p><a class="btn btn-primary full" href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">กลับหน้าหลัก</a></div></div>
+{% endblock %}

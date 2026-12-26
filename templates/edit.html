@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}แก้ไขรายการ | MoneyNote{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-card edit-card">
+  <p class="eyebrow">TRANSACTION</p><h1>แก้ไขรายการ</h1><p class="muted">ปรับข้อมูลรายการของคุณ</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>ประเภทรายการ<select name="kind" id="kindSelect"><option value="รายจ่าย" {% if row.kind=='รายจ่าย' %}selected{% endif %}>รายจ่าย</option><option value="รายรับ" {% if row.kind=='รายรับ' %}selected{% endif %}>รายรับ</option></select></label>
+    <label>หมวดหมู่<select name="category" id="categorySelect" data-current="{{ row.category }}"></select></label>
+    <label>รายละเอียด<input name="description" required maxlength="120" value="{{ row.description }}"></label>
+    <label>จำนวนเงิน (บาท)<input name="amount" type="number" min="0.01" max="1000000000" step="0.01" required value="{{ row.amount }}"></label>
+    <label>วันที่<input name="trans_date" type="date" required value="{{ row.trans_date }}"></label>
+    <button class="btn btn-primary full" type="submit">บันทึกการแก้ไข</button>
+    <a class="btn btn-light full" href="{{ url_for('dashboard') }}">ยกเลิก</a>
+  </form>
+</div></section>
+<script>
+const incomeCategories = {{ income_categories|tojson }};
+const expenseCategories = {{ expense_categories|tojson }};
+const kindSelect = document.getElementById('kindSelect');
+const categorySelect = document.getElementById('categorySelect');
+function updateCategories() {
+  const categories = kindSelect.value === 'รายรับ' ? incomeCategories : expenseCategories;
+  const current = categorySelect.dataset.current;
+  categorySelect.innerHTML = '';
+  categories.forEach(category => {
+    const option = document.createElement('option'); option.value = category; option.textContent = category;
+    if (category === current) option.selected = true;
+    categorySelect.appendChild(option);
+  });
+  categorySelect.dataset.current = '';
+}
+kindSelect.addEventListener('change', updateCategories); updateCategories();
+</script>
+{% endblock %}
